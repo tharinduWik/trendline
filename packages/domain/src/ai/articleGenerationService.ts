@@ -11,7 +11,7 @@ import {
 } from '@trendline/database';
 import { getAiProvider } from './provider.js';
 import { AiBudgetService } from './aiBudgetService.js';
-import { IAiProvider } from './types.js';
+import { IAiProvider, type ResearchResult } from './types.js';
 
 export interface GenerationActor {
   id: string;
@@ -194,7 +194,7 @@ export class ArticleGenerationService {
       job.currentStageMessage = 'Stage 1/3: Compiling verified entertainment research...';
       await job.save();
 
-      let research;
+      let research: ResearchResult;
       try {
         research = await provider.conductResearch(
           job.topicTitle,
@@ -208,9 +208,7 @@ export class ArticleGenerationService {
             summary: `Developing story on "${job.topicTitle}" in ${job.topicCategory}.`,
             confirmedFacts:
               job.supportingSources.length > 0
-                ? job.supportingSources.map(
-                    s => `${s.publisher}: ${s.title}${s.snippet ? ` — ${s.snippet}` : ''}`,
-                  )
+                ? job.supportingSources.map(s => `${s.publisher}: ${s.title}`)
                 : [`Topic lead: ${job.topicTitle}`],
             sources: job.supportingSources,
             usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 },
