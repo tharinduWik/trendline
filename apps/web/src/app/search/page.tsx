@@ -26,6 +26,7 @@ export default async function SearchPage({
         articles={[]}
         categories={categoriesResponse.data}
         basePath="/search"
+        searchQuery={q}
       />
     );
   }
@@ -41,6 +42,7 @@ export default async function SearchPage({
       categories={categoriesResponse.data}
       pagination={results.pagination}
       basePath={`/search?q=${encodeURIComponent(q)}&`}
+      searchQuery={q}
     />
   );
 }

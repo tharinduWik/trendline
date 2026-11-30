@@ -99,16 +99,41 @@ export class NewsDiscoveryService {
 
   private inferCategory(title: string, defaultCategory: string): string {
     const lower = title.toLowerCase();
-    if (lower.includes('album') || lower.includes('song') || lower.includes('concert') || lower.includes('tour') || lower.includes('grammy')) {
+    if (
+      lower.includes('album') ||
+      lower.includes('song') ||
+      lower.includes('concert') ||
+      lower.includes('tour') ||
+      lower.includes('grammy')
+    ) {
       return 'Music';
     }
-    if (lower.includes('movie') || lower.includes('film') || lower.includes('box office') || lower.includes('oscar') || lower.includes('cinema')) {
+    if (
+      lower.includes('movie') ||
+      lower.includes('film') ||
+      lower.includes('box office') ||
+      lower.includes('oscar') ||
+      lower.includes('cinema')
+    ) {
       return 'Movies';
     }
-    if (lower.includes('series') || lower.includes('season') || lower.includes('hbo') || lower.includes('netflix') || lower.includes('emmy') || lower.includes('episode')) {
+    if (
+      lower.includes('series') ||
+      lower.includes('season') ||
+      lower.includes('hbo') ||
+      lower.includes('netflix') ||
+      lower.includes('emmy') ||
+      lower.includes('episode')
+    ) {
       return 'Television';
     }
-    if (lower.includes('red carpet') || lower.includes('gown') || lower.includes('met gala') || lower.includes('fashion') || lower.includes('style')) {
+    if (
+      lower.includes('red carpet') ||
+      lower.includes('gown') ||
+      lower.includes('met gala') ||
+      lower.includes('fashion') ||
+      lower.includes('style')
+    ) {
       return 'Style & Culture';
     }
     return defaultCategory || 'Celebrity News';
@@ -120,9 +145,38 @@ export class NewsDiscoveryService {
 
   public checkDuplicateTopic(title: string, existingTitles: string[]): string | null {
     const stopWords = new Set([
-      'the', 'a', 'an', 'and', 'or', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by',
-      'from', 'as', 'is', 'are', 'was', 'were', 'will', 'sets', 'set', 'joins', 'confirmed',
-      'announces', 'reveals', 'first', 'new', 'official', 'upcoming', 'stars', 'report',
+      'the',
+      'a',
+      'an',
+      'and',
+      'or',
+      'in',
+      'on',
+      'at',
+      'to',
+      'for',
+      'of',
+      'with',
+      'by',
+      'from',
+      'as',
+      'is',
+      'are',
+      'was',
+      'were',
+      'will',
+      'sets',
+      'set',
+      'joins',
+      'confirmed',
+      'announces',
+      'reveals',
+      'first',
+      'new',
+      'official',
+      'upcoming',
+      'stars',
+      'report',
     ]);
 
     const getKeywords = (str: string) => {
@@ -160,7 +214,14 @@ export class NewsDiscoveryService {
   }
 
   public calculateOpportunityScore(
-    item: { title?: string; traffic?: string | number; pubDate?: string | Date; publisher?: string; sourceType?: string; trafficScore?: number },
+    item: {
+      title?: string;
+      traffic?: string | number;
+      pubDate?: string | Date;
+      publisher?: string;
+      sourceType?: string;
+      trafficScore?: number;
+    },
     supportingSourceCount = 1,
   ): number {
     let score = 55; // Baseline
@@ -178,9 +239,10 @@ export class NewsDiscoveryService {
     // Traffic strength indicator
     const trafficRaw = item.traffic ?? item.trafficScore;
     if (trafficRaw !== undefined) {
-      const trafficNum = typeof trafficRaw === 'number'
-        ? trafficRaw
-        : parseInt(String(trafficRaw).replace(/[^0-9]/g, ''), 10) || 0;
+      const trafficNum =
+        typeof trafficRaw === 'number'
+          ? trafficRaw
+          : parseInt(String(trafficRaw).replace(/[^0-9]/g, ''), 10) || 0;
 
       if (trafficNum >= 100_000) score += 15;
       else if (trafficNum >= 20_000) score += 10;
@@ -247,7 +309,13 @@ export class NewsDiscoveryService {
           sourceType: feed.type,
           sourceName: feed.name,
           sourceUrl: typeof link === 'string' ? link : '',
-          snippet: typeof snippet === 'string' ? snippet.slice(0, 250).replace(/<[^>]*>/g, '').trim() : '',
+          snippet:
+            typeof snippet === 'string'
+              ? snippet
+                  .slice(0, 250)
+                  .replace(/<[^>]*>/g, '')
+                  .trim()
+              : '',
           supportingSources: [
             {
               title: title.trim(),
@@ -279,10 +347,19 @@ export class NewsDiscoveryService {
         sourceType: 'mock',
         sourceName: 'Variety',
         sourceUrl: 'https://variety.com/film/news/christopher-nolan-next-movie-release-date',
-        snippet: 'Universal Pictures confirms production timeline and IMAX distribution commitment for the Oscar winner following historic Oppenheimer triumph.',
+        snippet:
+          'Universal Pictures confirms production timeline and IMAX distribution commitment for the Oscar winner following historic Oppenheimer triumph.',
         supportingSources: [
-          { title: 'Nolan Sets Next Event Film at Universal', url: 'https://variety.com', publisher: 'Variety' },
-          { title: 'Christopher Nolan IMAX 2026 Slate Update', url: 'https://deadline.com', publisher: 'Deadline' },
+          {
+            title: 'Nolan Sets Next Event Film at Universal',
+            url: 'https://variety.com',
+            publisher: 'Variety',
+          },
+          {
+            title: 'Christopher Nolan IMAX 2026 Slate Update',
+            url: 'https://deadline.com',
+            publisher: 'Deadline',
+          },
         ],
         trafficScore: 120_000,
         editorialOpportunityScore: 94,
@@ -296,10 +373,19 @@ export class NewsDiscoveryService {
         sourceType: 'mock',
         sourceName: 'The Hollywood Reporter',
         sourceUrl: 'https://hollywoodreporter.com/lifestyle/arts/zendaya-tom-holland-west-end',
-        snippet: 'The acclaimed Hollywood couple will star in a limited 12-week London stage engagement starting next spring.',
+        snippet:
+          'The acclaimed Hollywood couple will star in a limited 12-week London stage engagement starting next spring.',
         supportingSources: [
-          { title: 'Zendaya & Holland Set London Stage Run', url: 'https://hollywoodreporter.com', publisher: 'The Hollywood Reporter' },
-          { title: 'West End Box Office Prepares for Record Demand', url: 'https://bbc.com/culture', publisher: 'BBC Culture' },
+          {
+            title: 'Zendaya & Holland Set London Stage Run',
+            url: 'https://hollywoodreporter.com',
+            publisher: 'The Hollywood Reporter',
+          },
+          {
+            title: 'West End Box Office Prepares for Record Demand',
+            url: 'https://bbc.com/culture',
+            publisher: 'BBC Culture',
+          },
         ],
         trafficScore: 95_000,
         editorialOpportunityScore: 91,
@@ -307,16 +393,27 @@ export class NewsDiscoveryService {
         status: 'new',
       },
       {
-        title: 'Billie Eilish Unveils Surprise Acoustic Live Album and North American Stadium Expansion',
+        title:
+          'Billie Eilish Unveils Surprise Acoustic Live Album and North American Stadium Expansion',
         clusterKey: 'billie eilish unveils surprise acoustic live album',
         category: 'Music',
         sourceType: 'mock',
         sourceName: 'Billboard',
-        sourceUrl: 'https://billboard.com/music/music-news/billie-eilish-surprise-live-album-stadium-tour',
-        snippet: 'The Grammy and Oscar-winning songwriter pairs intimate acoustic reworkings with eight newly announced stadium dates.',
+        sourceUrl:
+          'https://billboard.com/music/music-news/billie-eilish-surprise-live-album-stadium-tour',
+        snippet:
+          'The Grammy and Oscar-winning songwriter pairs intimate acoustic reworkings with eight newly announced stadium dates.',
         supportingSources: [
-          { title: 'Billie Eilish Tour Expansion and Live Set', url: 'https://billboard.com', publisher: 'Billboard' },
-          { title: 'Eilish Acoustic Master Recordings Released', url: 'https://rollingstone.com', publisher: 'Rolling Stone' },
+          {
+            title: 'Billie Eilish Tour Expansion and Live Set',
+            url: 'https://billboard.com',
+            publisher: 'Billboard',
+          },
+          {
+            title: 'Eilish Acoustic Master Recordings Released',
+            url: 'https://rollingstone.com',
+            publisher: 'Rolling Stone',
+          },
         ],
         trafficScore: 78_000,
         editorialOpportunityScore: 88,
@@ -324,15 +421,21 @@ export class NewsDiscoveryService {
         status: 'new',
       },
       {
-        title: 'HBO Unveils First Official Teaser for Succession Creator Jesse Armstrong New Comedy Drama',
+        title:
+          'HBO Unveils First Official Teaser for Succession Creator Jesse Armstrong New Comedy Drama',
         clusterKey: 'hbo unveils teaser for jesse armstrong new series',
         category: 'Television',
         sourceType: 'mock',
         sourceName: 'Deadline',
         sourceUrl: 'https://deadline.com/tv/news/jesse-armstrong-hbo-series-teaser',
-        snippet: 'Following the global triumph of Succession, Armstrong returns with an ensemble drama set inside elite international auction houses.',
+        snippet:
+          'Following the global triumph of Succession, Armstrong returns with an ensemble drama set inside elite international auction houses.',
         supportingSources: [
-          { title: 'Jesse Armstrong Next HBO Project Teaser', url: 'https://deadline.com', publisher: 'Deadline' },
+          {
+            title: 'Jesse Armstrong Next HBO Project Teaser',
+            url: 'https://deadline.com',
+            publisher: 'Deadline',
+          },
         ],
         trafficScore: 65_000,
         editorialOpportunityScore: 85,
@@ -346,10 +449,19 @@ export class NewsDiscoveryService {
         sourceType: 'mock',
         sourceName: 'Variety',
         sourceUrl: 'https://variety.com/film/news/pedro-pascal-marvel-xmen-casting',
-        snippet: 'Marvel Studios president Kevin Feige confirms Pascal has signed a multi-picture contract for the upcoming franchise restart.',
+        snippet:
+          'Marvel Studios president Kevin Feige confirms Pascal has signed a multi-picture contract for the upcoming franchise restart.',
         supportingSources: [
-          { title: 'Pascal Cast in Marvel X-Men Ensemble', url: 'https://variety.com', publisher: 'Variety' },
-          { title: 'Marvel Studios Franchise Roster Expansion', url: 'https://hollywoodreporter.com', publisher: 'The Hollywood Reporter' },
+          {
+            title: 'Pascal Cast in Marvel X-Men Ensemble',
+            url: 'https://variety.com',
+            publisher: 'Variety',
+          },
+          {
+            title: 'Marvel Studios Franchise Roster Expansion',
+            url: 'https://hollywoodreporter.com',
+            publisher: 'The Hollywood Reporter',
+          },
         ],
         trafficScore: 110_000,
         editorialOpportunityScore: 92,
@@ -363,9 +475,14 @@ export class NewsDiscoveryService {
         sourceType: 'mock',
         sourceName: 'Vogue',
         sourceUrl: 'https://vogue.com/met-gala-2026-theme-co-chairs',
-        snippet: 'The Costume Institute confirms exhibition focus on archival cinematic costume preservation alongside four high-profile celebrity hosts.',
+        snippet:
+          'The Costume Institute confirms exhibition focus on archival cinematic costume preservation alongside four high-profile celebrity hosts.',
         supportingSources: [
-          { title: 'Met Gala Announces 2026 Costume Institute Exhibition', url: 'https://vogue.com', publisher: 'Vogue' },
+          {
+            title: 'Met Gala Announces 2026 Costume Institute Exhibition',
+            url: 'https://vogue.com',
+            publisher: 'Vogue',
+          },
         ],
         trafficScore: 82_000,
         editorialOpportunityScore: 84,
@@ -379,9 +496,14 @@ export class NewsDiscoveryService {
         sourceType: 'mock',
         sourceName: 'Billboard',
         sourceUrl: 'https://billboard.com/music/lady-gaga-bruno-mars-las-vegas-residency',
-        snippet: 'Following the global chart-topping success of Die With a Smile, the superstars team up for an exclusive 20-date theater run.',
+        snippet:
+          'Following the global chart-topping success of Die With a Smile, the superstars team up for an exclusive 20-date theater run.',
         supportingSources: [
-          { title: 'Gaga and Bruno Mars Confirm Vegas Dates', url: 'https://billboard.com', publisher: 'Billboard' },
+          {
+            title: 'Gaga and Bruno Mars Confirm Vegas Dates',
+            url: 'https://billboard.com',
+            publisher: 'Billboard',
+          },
         ],
         trafficScore: 74_000,
         editorialOpportunityScore: 86,
@@ -395,9 +517,14 @@ export class NewsDiscoveryService {
         sourceType: 'mock',
         sourceName: 'Deadline',
         sourceUrl: 'https://deadline.com/tv/wednesday-season-2-premiere-date-netflix',
-        snippet: 'Jenna Ortega returns in the supernatural smash hit with guest appearances by Steve Buscemi and Christopher Walken.',
+        snippet:
+          'Jenna Ortega returns in the supernatural smash hit with guest appearances by Steve Buscemi and Christopher Walken.',
         supportingSources: [
-          { title: 'Wednesday Season 2 Trailer and Release Date', url: 'https://deadline.com', publisher: 'Deadline' },
+          {
+            title: 'Wednesday Season 2 Trailer and Release Date',
+            url: 'https://deadline.com',
+            publisher: 'Deadline',
+          },
         ],
         trafficScore: 89_000,
         editorialOpportunityScore: 89,
@@ -411,9 +538,14 @@ export class NewsDiscoveryService {
         sourceType: 'mock',
         sourceName: 'Variety',
         sourceUrl: 'https://variety.com/film/news/florence-pugh-austin-butler-a24-movie',
-        snippet: 'The Dune Part Two co-stars reteam under director Celine Song for a tense drama scheduled to shoot this autumn in New York.',
+        snippet:
+          'The Dune Part Two co-stars reteam under director Celine Song for a tense drama scheduled to shoot this autumn in New York.',
         supportingSources: [
-          { title: 'Pugh and Butler Lead Celine Song Next Feature', url: 'https://variety.com', publisher: 'Variety' },
+          {
+            title: 'Pugh and Butler Lead Celine Song Next Feature',
+            url: 'https://variety.com',
+            publisher: 'Variety',
+          },
         ],
         trafficScore: 61_000,
         editorialOpportunityScore: 81,
@@ -426,10 +558,16 @@ export class NewsDiscoveryService {
         category: 'Hollywood',
         sourceType: 'mock',
         sourceName: 'The Hollywood Reporter',
-        sourceUrl: 'https://hollywoodreporter.com/movies/awards/oscars-rule-changes-voting-telecast',
-        snippet: 'AMPAS announces updated theatrical qualification windows, expanded international voting branches, and live ceremony staging updates.',
+        sourceUrl:
+          'https://hollywoodreporter.com/movies/awards/oscars-rule-changes-voting-telecast',
+        snippet:
+          'AMPAS announces updated theatrical qualification windows, expanded international voting branches, and live ceremony staging updates.',
         supportingSources: [
-          { title: 'Oscars Board Approves Governance and Eligibility Updates', url: 'https://hollywoodreporter.com', publisher: 'The Hollywood Reporter' },
+          {
+            title: 'Oscars Board Approves Governance and Eligibility Updates',
+            url: 'https://hollywoodreporter.com',
+            publisher: 'The Hollywood Reporter',
+          },
         ],
         trafficScore: 58_000,
         editorialOpportunityScore: 80,
@@ -439,7 +577,9 @@ export class NewsDiscoveryService {
     ];
   }
 
-  public async discoverTopics(options: { forceMock?: boolean } = {}): Promise<DiscoveredTopicCandidate[]> {
+  public async discoverTopics(
+    options: { forceMock?: boolean } = {},
+  ): Promise<DiscoveredTopicCandidate[]> {
     const rawCandidates: DiscoveredTopicCandidate[] = [];
 
     if (!options.forceMock) {
@@ -564,12 +704,14 @@ export class NewsDiscoveryService {
             status: 'new',
           });
         }
-      } catch {
-        persistedTopics.push({
-          ...topic,
-          id: `topic_${this.computeHash(topic.title).slice(0, 12)}`,
-          status: 'new',
-        });
+      } catch (error) {
+        // Do not hand a non-database placeholder ID to the generation workflow.
+        // It would later fail as an opaque server error when the editor selects it.
+        throw new Error(
+          `Unable to save discovered topic "${topic.title}" for editorial review: ${
+            error instanceof Error ? error.message : 'unknown database error'
+          }`,
+        );
       }
     }
 

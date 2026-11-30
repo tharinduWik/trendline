@@ -25,6 +25,57 @@ export interface SanitizedContentResult {
   errors: string[];
 }
 
+/** Converts constrained generated semantic HTML into the document shape Tiptap consumes. */
+export function htmlToTiptapDocument(html: string): Record<string, unknown> {
+  const cleanHtml = html.replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '').trim();
+  const blocks = cleanHtml.match(/<(p|h[2-4]|blockquote)[^>]*>[\s\S]*?<\/\1>/gi) || [];
+  const decodeEntities = (value: string) =>
+    value
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/&#(\d+);/g, (_match, decimal: string) => String.fromCodePoint(Number(decimal)))
+      .replace(/&#x([\da-f]+);/gi, (_match, hexadecimal: string) =>
+        String.fromCodePoint(Number.parseInt(hexadecimal, 16)),
+      );
+  const toText = (value: string) =>
+    decodeEntities(
+      value
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
+  const nodes: TiptapNode[] = [];
+
+  for (const block of blocks) {
+    const tagMatch = /^<(p|h[2-4]|blockquote)\b[^>]*>([\s\S]*)<\/\1>$/i.exec(block.trim());
+    if (!tagMatch) continue;
+    const tagName = tagMatch[1];
+    const blockHtml = tagMatch[2];
+    if (!tagName || blockHtml === undefined) continue;
+    const tag = tagName.toLowerCase();
+    const text = toText(blockHtml);
+    if (!text) continue;
+    const content: TiptapNode[] = [{ type: 'text', text }];
+    if (tag === 'blockquote') {
+      nodes.push({ type: 'blockquote', content: [{ type: 'paragraph', content }] });
+    } else if (tag.startsWith('h')) {
+      nodes.push({ type: 'heading', attrs: { level: Number(tag.slice(1)) }, content });
+    } else {
+      nodes.push({ type: 'paragraph', content });
+    }
+  }
+
+  if (nodes.length === 0) {
+    const text = toText(cleanHtml);
+    if (text) nodes.push({ type: 'paragraph', content: [{ type: 'text', text }] });
+  }
+  return { type: 'doc', content: nodes };
+}
+
 const ALLOWED_NODES = new Set([
   'doc',
   'paragraph',

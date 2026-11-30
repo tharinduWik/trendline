@@ -61,7 +61,7 @@ const ServerEnvSchema = z.object({
     .transform(val => val === 'true')
     .default('false'),
   GEMINI_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().default('gemini-3.8-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   ANTHROPIC_API_KEY: z.string().optional().default(''),
   AI_MAX_ARTICLES_PER_BATCH: z.coerce.number().default(10),
   AI_GENERATION_CONCURRENCY: z.coerce.number().default(1),

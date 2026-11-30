@@ -92,7 +92,7 @@ export function ArticleCard({
   if (variant === 'featured') {
     return (
       <article
-        className={`grid gap-6 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:grid-cols-12 sm:p-6 ${className}`}
+        className={`grid gap-6 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900 lg:grid-cols-12 sm:p-6 ${className}`}
       >
         <Link href={href} className="lg:col-span-7" aria-label={article.title}>
           <ArticleImage article={article} priority={priority} />
@@ -122,7 +122,7 @@ export function ArticleCard({
   if (variant === 'horizontal' || variant === 'compact') {
     return (
       <article
-        className={`flex gap-4 border-b border-zinc-200 py-4 dark:border-zinc-800 ${className}`}
+        className={`flex gap-4 border-b border-zinc-200 py-4 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900/60 ${className}`}
       >
         <Link
           href={href}
@@ -153,7 +153,7 @@ export function ArticleCard({
 
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900 ${className}`}
+      className={`flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900 ${className}`}
     >
       <Link href={href} aria-label={article.title}>
         <ArticleImage article={article} priority={priority} />

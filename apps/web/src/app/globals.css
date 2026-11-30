@@ -46,14 +46,34 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+html {
+  overflow-x: clip;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
 }
 
 .article-body {
   margin-top: 2rem;
-  max-width: 72ch;
   font-family: var(--font-body), Inter, sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.8;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.9;
   color: rgb(39 39 42);
 }
 
@@ -61,7 +81,7 @@ body {
   color: rgb(228 228 231);
 }
 .article-body > * + * {
-  margin-top: 1.25rem;
+  margin-top: 1.45rem;
 }
 .article-body h2,
 .article-body h3,
@@ -69,10 +89,11 @@ body {
   font-family: var(--font-headline), Georgia, serif;
   font-weight: 700;
   line-height: 1.2;
-  margin-top: 2rem;
+  margin-top: 2.6rem;
+  scroll-margin-top: 9rem;
 }
 .article-body h2 {
-  font-size: 1.875rem;
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
 }
 .article-body h3 {
   font-size: 1.5rem;
@@ -89,9 +110,11 @@ body {
 }
 .article-body blockquote {
   border-left: 4px solid #e11d48;
-  padding-left: 1rem;
+  margin: 2rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
   font-family: var(--font-headline), Georgia, serif;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
+  line-height: 1.55;
 }
 .article-body a {
   color: #be123c;
@@ -124,4 +147,62 @@ body {
 :focus-visible {
   outline: 2px solid #e11d48;
   outline-offset: 2px;
+}
+
+@keyframes feed-preview-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes feed-preview-exit {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes trendline-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.feed-preview-panel {
+  animation: feed-preview-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.feed-preview-panel--closing {
+  animation: feed-preview-exit 180ms ease-in both;
+}
+
+.trendline-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(39 39 42);
+}
+
+.trendline-skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.11), transparent);
+  animation: trendline-shimmer 1.25s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

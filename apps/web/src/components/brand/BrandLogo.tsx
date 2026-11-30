@@ -7,6 +7,8 @@ export interface BrandLogoProps {
   className?: string;
   href?: string;
   showTagline?: boolean;
+  tone?: 'auto' | 'light';
+  onClick?: () => void;
 }
 
 export function BrandLogo({
@@ -15,6 +17,8 @@ export function BrandLogo({
   className = '',
   href = '/',
   showTagline = true,
+  tone = 'auto',
+  onClick,
 }: BrandLogoProps) {
   // Height / scale multipliers
   const sizeMap = {
@@ -46,7 +50,9 @@ export function BrandLogo({
       {variant !== 'symbol' && (
         <div className="flex flex-col justify-center leading-none">
           <span
-            className={`${sizeMap.text} font-black tracking-tight text-zinc-950 dark:text-white uppercase font-sans`}
+            className={`${sizeMap.text} font-black tracking-tight uppercase font-sans ${
+              tone === 'light' ? 'text-white' : 'text-zinc-950 dark:text-white'
+            }`}
           >
             Trend<span className="text-rose-600 dark:text-rose-500">line</span>
           </span>
@@ -66,6 +72,7 @@ export function BrandLogo({
     return (
       <Link
         href={href}
+        onClick={onClick}
         className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"
         aria-label="Trendline Home"
       >

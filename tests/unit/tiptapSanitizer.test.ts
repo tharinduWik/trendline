@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sanitizeAndRenderTiptap } from '@trendline/domain';
+import { htmlToTiptapDocument, sanitizeAndRenderTiptap } from '@trendline/domain';
 
 describe('Tiptap JSON Sanitizer & HTML Renderer', () => {
   it('renders valid basic document with paragraphs and headings', () => {
@@ -194,5 +194,18 @@ describe('Tiptap JSON Sanitizer & HTML Renderer', () => {
     expect(result.isValid).toBe(false);
     expect(result.errors.length).toBeGreaterThan(0);
     expect(result.html).toBe('');
+  });
+
+  it('converts generated semantic HTML into editable structured Tiptap prose', () => {
+    const document = htmlToTiptapDocument(
+      '<p>The studio confirmed the release date.</p><h2>What it means</h2><blockquote>Production begins next year.</blockquote><script>alert(1)</script>',
+    );
+    const result = sanitizeAndRenderTiptap(document);
+
+    expect(result.isValid).toBe(true);
+    expect(result.html).toBe(
+      '<p>The studio confirmed the release date.</p><h2>What it means</h2><blockquote><p>Production begins next year.</p></blockquote>',
+    );
+    expect(result.plainText).not.toContain('alert');
   });
 });

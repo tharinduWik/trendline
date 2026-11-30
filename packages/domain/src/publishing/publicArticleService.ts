@@ -187,6 +187,14 @@ export class PublicArticleService {
     const pipeline: PipelineStage[] = [];
     if (search) pipeline.push({ $match: { $text: { $search: search } } });
     if (Object.keys(snapshotMatch).length > 0) pipeline.push({ $match: snapshotMatch });
+    pipeline.push({
+      $match: {
+        $or: [
+          { bodyHtml: { $type: 'string', $regex: /\S/ } },
+          { 'bodyJson.content.0': { $exists: true } },
+        ],
+      },
+    });
 
     pipeline.push(
       {
@@ -574,7 +582,7 @@ export class PublicArticleService {
     const validIds = publishedAuthors
       .map(item => item._id)
       .filter(id => mongoose.Types.ObjectId.isValid(id));
-    const authors = await User.find({ _id: { $in: validIds }, status: 'active' })
+    const authors = await User.find({ _id: { $in: validIds } })
       .select('name bio image')
       .limit(200)
       .lean();

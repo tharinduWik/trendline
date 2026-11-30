@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { PublicTaxonomy } from '@/lib/public-api';
 import { PublicSiteShell } from './PublicSiteShell';
+import { PublicPageHero } from './PublicPageHero';
 
 export function InformationPage({
   title,
@@ -15,13 +16,11 @@ export function InformationPage({
 }) {
   return (
     <PublicSiteShell categories={categories}>
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-rose-600">
-          Trendline information
-        </p>
-        <h1 className="mt-2 font-headline text-4xl font-bold sm:text-5xl">{title}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">{intro}</p>
-        <div className="article-body mt-8">{children}</div>
+      <PublicPageHero eyebrow="Trendline information" title={title} description={intro} />
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:py-14">
+        <div className="article-body mt-0 rounded-xl border border-zinc-200 bg-white px-5 py-7 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:px-8 sm:py-10">
+          {children}
+        </div>
       </main>
     </PublicSiteShell>
   );

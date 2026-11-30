@@ -12,12 +12,20 @@ import {
 import { getAiProvider } from './provider.js';
 import { AiBudgetService } from './aiBudgetService.js';
 import { IAiProvider, type ResearchResult } from './types.js';
+import { htmlToTiptapDocument, sanitizeAndRenderTiptap } from '../editorial/tiptapSanitizer.js';
 
 export interface GenerationActor {
   id: string;
   email: string;
   name: string;
   role: string;
+}
+
+export class GenerationTopicNotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'GenerationTopicNotFoundError';
+  }
 }
 
 export class ArticleGenerationService {
@@ -83,13 +91,20 @@ export class ArticleGenerationService {
       throw new Error('Maximum batch size is 10 articles.');
     }
 
-    const objectIds = topicIds
-      .filter(id => mongoose.Types.ObjectId.isValid(id))
-      .map(id => new mongoose.Types.ObjectId(id));
+    const invalidTopicIds = topicIds.filter(id => !mongoose.Types.ObjectId.isValid(id));
+    if (invalidTopicIds.length > 0) {
+      throw new GenerationTopicNotFoundError(
+        'One or more selected topics are no longer available. Refresh the topic list and try again.',
+      );
+    }
+
+    const objectIds = topicIds.map(id => new mongoose.Types.ObjectId(id));
 
     const topics = await TrendingTopic.find({ _id: { $in: objectIds } });
-    if (topics.length === 0) {
-      throw new Error('None of the selected topics were found in database.');
+    if (topics.length !== topicIds.length) {
+      throw new GenerationTopicNotFoundError(
+        'One or more selected topics are no longer available. Refresh the topic list and try again.',
+      );
     }
 
     const provider: IAiProvider = getAiProvider(forcedProvider);
@@ -203,7 +218,11 @@ export class ArticleGenerationService {
         );
       } catch (researchErr: unknown) {
         const msg = researchErr instanceof Error ? researchErr.message : String(researchErr);
-        if (job.supportingSources.length > 0 || msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) {
+        if (
+          job.supportingSources.length > 0 ||
+          msg.includes('429') ||
+          msg.includes('RESOURCE_EXHAUSTED')
+        ) {
           research = {
             summary: `Developing story on "${job.topicTitle}" in ${job.topicCategory}.`,
             confirmedFacts:
@@ -230,7 +249,9 @@ export class ArticleGenerationService {
       job.currentStageMessage = 'Stage 2/3: Drafting structured entertainment article body...';
       await job.save();
 
-      const sysSettings = await SystemSettings.findOne({ key: 'default' }).lean().catch(() => null);
+      const sysSettings = await SystemSettings.findOne({ key: 'default' })
+        .lean()
+        .catch(() => null);
 
       const articleOutput = await provider.generateArticle({
         topicId: job.topicId.toString(),
@@ -295,6 +316,8 @@ export class ArticleGenerationService {
         queries: articleOutput.imageSearchSuggestions,
         suggestedCaption: articleOutput.suggestedImageCaption,
       };
+      const generatedBodyJson = htmlToTiptapDocument(articleOutput.bodyHtml);
+      const renderedGeneratedBody = sanitizeAndRenderTiptap(generatedBodyJson);
 
       let savedArticleId: mongoose.Types.ObjectId;
       let articleTitle = articleOutput.headline;
@@ -306,8 +329,10 @@ export class ArticleGenerationService {
         existingArticle.subtitle = articleOutput.subtitle;
         existingArticle.summary = articleOutput.excerpt;
         existingArticle.excerpt = articleOutput.excerpt;
-        existingArticle.bodyHtml = articleOutput.bodyHtml;
-        existingArticle.bodyText = articleOutput.bodyHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        existingArticle.bodyJson = generatedBodyJson;
+        existingArticle.bodyHtml = renderedGeneratedBody.html;
+        existingArticle.bodyText = renderedGeneratedBody.plainText;
+        existingArticle.readTimeMinutes = renderedGeneratedBody.readTimeMinutes;
         existingArticle.sources = articleSources;
         existingArticle.imageSearchSuggestions = imageSuggestionsData;
         existingArticle.tags = articleOutput.suggestedTags.map(t => t.toLowerCase().trim());
@@ -331,6 +356,7 @@ export class ArticleGenerationService {
           subtitle: existingArticle.subtitle,
           slug: existingArticle.slug,
           summary: existingArticle.summary,
+          bodyJson: existingArticle.bodyJson,
           bodyHtml: existingArticle.bodyHtml,
           bodyText: existingArticle.bodyText,
           categoryId: existingArticle.categoryId,
@@ -351,14 +377,15 @@ export class ArticleGenerationService {
           summary: articleOutput.excerpt,
           excerpt: articleOutput.excerpt,
           creationMethod: 'AI_ASSISTED',
-          bodyHtml: articleOutput.bodyHtml,
-          bodyText: articleOutput.bodyHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
+          bodyJson: generatedBodyJson,
+          bodyHtml: renderedGeneratedBody.html,
+          bodyText: renderedGeneratedBody.plainText,
           status: 'DRAFT',
           version: 1,
           approvedVersion: undefined,
           isFeatured: false,
           isPremium: false,
-          readTimeMinutes: Math.max(1, Math.round(articleOutput.bodyHtml.length / 1000)),
+          readTimeMinutes: renderedGeneratedBody.readTimeMinutes,
           categoryId,
           tags: articleOutput.suggestedTags.map(t => t.toLowerCase().trim()),
           authorId: actor.id,
@@ -382,6 +409,7 @@ export class ArticleGenerationService {
           subtitle: newArticle.subtitle,
           slug: newArticle.slug,
           summary: newArticle.summary,
+          bodyJson: newArticle.bodyJson,
           bodyHtml: newArticle.bodyHtml,
           bodyText: newArticle.bodyText,
           categoryId: newArticle.categoryId,
@@ -448,7 +476,8 @@ export class ArticleGenerationService {
       return job;
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : String(err);
-      job.status = errorMsg.includes('429') || errorMsg.includes('quota') ? 'rate_limited' : 'failed';
+      job.status =
+        errorMsg.includes('429') || errorMsg.includes('quota') ? 'rate_limited' : 'failed';
       job.errorMessage = errorMsg;
       job.currentStageMessage = `Generation failed: ${errorMsg}`;
       job.lockedAt = null;
@@ -459,10 +488,7 @@ export class ArticleGenerationService {
         await this.budgetService.releaseBudget(reservationId);
       }
 
-      await AiGenerationBatch.updateOne(
-        { batchId: job.batchId },
-        { $inc: { failedCount: 1 } },
-      );
+      await AiGenerationBatch.updateOne({ batchId: job.batchId }, { $inc: { failedCount: 1 } });
 
       await AuditLog.create({
         actorId: actor.id,
@@ -502,8 +528,30 @@ export class ArticleGenerationService {
       return this.getBatchStatus(batchId);
     }
 
-    // Process this one job
-    await this.executeJob(nextJob.jobId, actor);
+    // Process this one job (job-level failures are recorded on the job doc and returned cleanly)
+    try {
+      await this.executeJob(nextJob.jobId, actor);
+    } catch {
+      // Job status/errorMessage already persisted in executeJob's catch block
+    }
+
+    const remainingPending = await AiGenerationJob.countDocuments({
+      batchId,
+      status: { $in: ['queued', 'researching', 'writing', 'quality_review', 'saving_draft'] },
+    });
+    if (remainingPending === 0) {
+      const batch = await AiGenerationBatch.findOne({ batchId });
+      if (batch && batch.status !== 'completed' && batch.status !== 'cancelled') {
+        batch.status =
+          batch.completedCount === 0 && batch.failedCount > 0
+            ? 'failed'
+            : batch.failedCount > 0
+              ? 'partially_completed'
+              : 'completed';
+        await batch.save();
+      }
+    }
+
     return this.getBatchStatus(batchId);
   }
 
@@ -544,10 +592,7 @@ export class ArticleGenerationService {
       { $set: { status: 'cancelled', currentStageMessage: 'Cancelled by administrator' } },
     );
 
-    await AiGenerationBatch.updateOne(
-      { batchId },
-      { $set: { status: 'cancelled' } },
-    );
+    await AiGenerationBatch.updateOne({ batchId }, { $set: { status: 'cancelled' } });
 
     await AuditLog.create({
       actorId: actor.id,

@@ -28,7 +28,7 @@ export class GeminiAiProvider implements IAiProvider {
 
   constructor(options: GeminiProviderOptions = {}) {
     this.apiKey = options.apiKey || process.env.GEMINI_API_KEY || '';
-    this.modelId = options.modelId || process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+    this.modelId = options.modelId || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     this.allowSearchGrounding = options.allowSearchGrounding ?? false;
 
     if (this.apiKey) {
@@ -154,7 +154,9 @@ INSTRUCTIONS:
     try {
       parsed = JSON.parse(text);
     } catch {
-      throw new Error(`Failed to parse research JSON from Gemini response: ${text.slice(0, 100)}...`);
+      throw new Error(
+        `Failed to parse research JSON from Gemini response: ${text.slice(0, 100)}...`,
+      );
     }
 
     const validated = ResearchSummarySchema.parse(parsed);
@@ -172,14 +174,12 @@ INSTRUCTIONS:
     };
   }
 
-  public async generateArticle(
-    input: ArticleGenerationInput,
-  ): Promise<ArticleGenerationOutput> {
+  public async generateArticle(input: ArticleGenerationInput): Promise<ArticleGenerationOutput> {
     const client = this.ensureClient();
 
     const writingDirective =
       input.customPrompt?.trim() ||
-      'Write like a sharp, charismatic American entertainment journalist — human, vivid, and exciting to read, never robotic or stiff. Open with an electric hook that pulls the reader straight into the story, weave in rich context about why fans and the industry care, and keep the pacing snappy with short, punchy paragraphs and compelling subheadings.';
+      'Write with the judgment and restraint of an experienced American entertainment reporter. Use concrete, attributed details, varied sentence length and natural transitions. Lead with the confirmed news, then explain why it matters. Sound conversational but precise, never promotional, breathless, repetitive or template-like.';
 
     const prompt = `
 <EDITORIAL_ROLE>
@@ -203,7 +203,7 @@ ${input.research.sources.map(s => `- [${s.publisher}] ${s.title} (${s.url})`).jo
 </STORY_INPUTS>
 
 <MANDATORY_EDITORIAL_STANDARDS>
-1. VOICE & STYLE: Authentic American entertainment trade journalism. Crisp, authoritative, and engaging. Use an inverted-pyramid lede that immediately establishes who, what, when, where, and industry stakes.
+1. VOICE & STYLE: Authentic American entertainment trade journalism. Use an inverted-pyramid lede that establishes who, what, when, where and industry stakes. Prefer specific reported detail over adjectives. Do not address the reader, manufacture excitement, or use generic transitions such as "in today's fast-paced world."
 2. NO SENSATIONALIST CLICKBAIT: Craft an active, informative headline without hyperbole, vague teasers, or question marks. Strictly avoid clichés ("shocking turn of events", "took the internet by storm", "fans are weeping", "only time will tell", "jaw-dropping").
 3. ZERO QUOTATION FABRICATION: NEVER invent direct quotations inside quotation marks. ONLY quote verbatim statements if explicitly present in the confirmed facts. For all unquoted information, use attributed indirect speech (e.g. "According to Deadline...", "In a statement released through their talent agency...", "Representatives for the studio confirmed...").
 4. ATTRIBUTION & CITATIONS: Transparently credit the primary reporting outlets (Variety, Deadline, Billboard, THR) directly in the body copy.
@@ -255,7 +255,9 @@ Respond ONLY with valid JSON matching:
     try {
       parsed = JSON.parse(text);
     } catch {
-      throw new Error(`Failed to parse article JSON from Gemini response: ${text.slice(0, 100)}...`);
+      throw new Error(
+        `Failed to parse article JSON from Gemini response: ${text.slice(0, 100)}...`,
+      );
     }
 
     const validated = GeneratedArticleSchema.parse(parsed);

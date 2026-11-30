@@ -16,6 +16,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [newsletterConsent, setNewsletterConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -46,6 +47,14 @@ export default function RegisterPage() {
         setError(res.error.message || 'Failed to create account.');
         setLoading(false);
         return;
+      }
+
+      if (newsletterConsent) {
+        await fetch('/api/v1/public/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, consent: true, source: 'registration' }),
+        }).catch(() => undefined);
       }
 
       router.push('/login?registered=true');
@@ -96,6 +105,16 @@ export default function RegisterPage() {
                 placeholder="Jane Doe"
               />
             </div>
+
+            <label className="flex items-start gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+              <input
+                type="checkbox"
+                checked={newsletterConsent}
+                onChange={event => setNewsletterConsent(event.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-zinc-300 text-rose-600 focus:ring-rose-500"
+              />
+              <span>Send me future Trendline editorial newsletters. This is optional.</span>
+            </label>
 
             <div>
               <Input
@@ -152,8 +171,15 @@ export default function RegisterPage() {
 
           <div className="mt-6 border-t border-zinc-200 dark:border-zinc-800 pt-6 text-center">
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              By registering, you agree to receive editorial newsletters and accept our Terms of
-              Service.
+              By registering, you agree to the{' '}
+              <Link href="/terms" className="underline hover:text-rose-600">
+                Terms of Service
+              </Link>{' '}
+              and{' '}
+              <Link href="/privacy" className="underline hover:text-rose-600">
+                Privacy Policy
+              </Link>
+              .
             </p>
           </div>
         </div>

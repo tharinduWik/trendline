@@ -321,7 +321,7 @@ export default function AccountPage() {
               <p className="text-xs text-zinc-500 mb-4">
                 Quickly access your saved bookmarks and reading history.
               </p>
-              <Link href="/bookmarks">
+              <Link href="/saved">
                 <Button variant="secondary" size="sm" className="w-full text-xs">
                   View Bookmarks (0)
                 </Button>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -33,6 +33,19 @@ interface TopicCandidate {
   duplicateWarning?: string | null;
   trafficScore: number;
   discoveredAt: string;
+}
+
+async function parseJsonSafe(res: Response) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      res.status >= 500
+        ? `Server error (${res.status}): Please make sure the API server is running.`
+        : text || `Request failed (${res.status})`,
+    );
+  }
 }
 
 export default function AiStudioPage() {
@@ -71,7 +84,7 @@ export default function AiStudioPage() {
         body: JSON.stringify({ forceMock }),
       });
 
-      const json = await res.json();
+      const json = await parseJsonSafe(res);
       if (!res.ok) throw new Error(json.error?.message || 'Failed to load AI topics');
 
       setTopics((json.data || []).slice(0, 10));
@@ -82,11 +95,6 @@ export default function AiStudioPage() {
       setIsDiscovering(false);
     }
   }, []);
-
-  // Auto-load 10 topics on initial visit
-  useEffect(() => {
-    handleRefreshTopics(false);
-  }, [handleRefreshTopics]);
 
   // Add Custom Topic to the list
   const handleAddCustomTopic = async (e: React.FormEvent) => {
@@ -149,17 +157,52 @@ export default function AiStudioPage() {
         }
         targetTopicId = manualJson.data.id;
       }
+      if (!targetTopicId) {
+        throw new Error('The selected topic could not be registered.');
+      }
 
-      const batchRes = await fetch('/api/v1/editorial/ai-studio/batches', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          topicIds: [targetTopicId],
-          provider: useOfflineWriter ? 'mock' : undefined,
-        }),
-      });
+      const createBatch = (topicId: string) =>
+        fetch('/api/v1/editorial/ai-studio/batches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topicIds: [topicId],
+            provider: useOfflineWriter ? 'mock' : undefined,
+          }),
+        });
 
-      const batchJson = await batchRes.json();
+      let batchRes = await createBatch(targetTopicId);
+      let batchJson = await parseJsonSafe(batchRes);
+
+      // A discovered topic can expire between rendering and selection. Re-register the same
+      // editorial lead once instead of leaving the editor with an opaque database failure.
+      if (batchRes.status === 404) {
+        setGenerationStatusMsg('Refreshing the selected editorial lead...');
+        const refreshRes = await fetch('/api/v1/editorial/ai-studio/topics/manual', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: topic.title,
+            category: topic.category,
+            sourceName: topic.sourceName || 'Manual Editorial Entry',
+            sourceUrl: topic.sourceUrl || undefined,
+            snippet: topic.snippet || undefined,
+          }),
+        });
+        const refreshJson = await parseJsonSafe(refreshRes);
+        if (!refreshRes.ok || !refreshJson.data?.id) {
+          throw new Error(
+            refreshJson.error?.message || 'The selected topic is no longer available.',
+          );
+        }
+        targetTopicId = refreshJson.data.id;
+        if (!targetTopicId) {
+          throw new Error('The selected topic could not be refreshed.');
+        }
+        batchRes = await createBatch(targetTopicId);
+        batchJson = await parseJsonSafe(batchRes);
+      }
+
       if (!batchRes.ok || !batchJson.data?.batchId) {
         throw new Error(batchJson.error?.message || 'Failed to start article generation');
       }
@@ -172,11 +215,10 @@ export default function AiStudioPage() {
       let completedArticleId: string | null = null;
 
       while (!isDone) {
-        const stepRes = await fetch(
-          `/api/v1/editorial/ai-studio/batches/${batchId}/process-next`,
-          { method: 'POST' },
-        );
-        const stepJson = await stepRes.json();
+        const stepRes = await fetch(`/api/v1/editorial/ai-studio/batches/${batchId}/process-next`, {
+          method: 'POST',
+        });
+        const stepJson = await parseJsonSafe(stepRes);
 
         if (!stepRes.ok || !stepJson.success) {
           throw new Error(stepJson.error?.message || 'Article generation failed');
@@ -188,7 +230,11 @@ export default function AiStudioPage() {
         if (firstJob?.status === 'completed' && firstJob.articleId) {
           completedArticleId = firstJob.articleId;
           isDone = true;
-        } else if (firstJob?.status === 'failed' || firstJob?.status === 'cancelled') {
+        } else if (
+          firstJob?.status === 'failed' ||
+          firstJob?.status === 'cancelled' ||
+          firstJob?.status === 'rate_limited'
+        ) {
           throw new Error(firstJob.errorMessage || 'Failed to generate article');
         } else if (
           stepJson.data.batch.status === 'completed' ||
@@ -228,7 +274,8 @@ export default function AiStudioPage() {
                   AI Article Studio
                 </h1>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Pick any of the 10 trending topics below to auto-write a full article with sources and tags.
+                  Get a fresh set of editorial leads when you are ready, then review one before
+                  creating a sourced draft.
                 </p>
               </div>
 
@@ -240,7 +287,7 @@ export default function AiStudioPage() {
                   disabled={isDiscovering || Boolean(generatingTopicId)}
                 >
                   <RefreshCw className={`w-4 h-4 mr-1.5 ${isDiscovering ? 'animate-spin' : ''}`} />
-                  {isDiscovering ? 'Refreshing...' : 'Refresh 10 Topics'}
+                  {isDiscovering ? 'Getting topics...' : 'Get topics'}
                 </Button>
 
                 <Button
@@ -290,7 +337,9 @@ export default function AiStudioPage() {
             {isDiscovering && topics.length === 0 ? (
               <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-12 text-center space-y-3">
                 <Loader2 className="w-8 h-8 text-rose-500 animate-spin mx-auto" />
-                <p className="text-sm font-medium text-white">Finding 10 trending US entertainment topics...</p>
+                <p className="text-sm font-medium text-white">
+                  Finding 10 trending US entertainment topics...
+                </p>
               </div>
             ) : topics.length === 0 ? (
               <div className="bg-zinc-900/50 border border-dashed border-zinc-800 rounded-xl p-12 text-center space-y-4">
@@ -298,21 +347,28 @@ export default function AiStudioPage() {
                 <div className="space-y-1">
                   <h2 className="text-base font-bold text-white">No Topics Loaded</h2>
                   <p className="text-xs text-zinc-400">
-                    Click Refresh 10 Topics to get fresh AI-discovered entertainment stories.
+                    Topics are loaded only when requested. Get a fresh set of editorial leads to
+                    begin.
                   </p>
                 </div>
                 <Button variant="crimson" size="sm" onClick={() => handleRefreshTopics(false)}>
                   <RefreshCw className="w-4 h-4 mr-1.5" />
-                  Load 10 Topics
+                  Get topics
                 </Button>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs text-zinc-400 px-1">
-                  <span>Showing {topics.length} suggested topics — click any topic to review & proceed</span>
+                  <span>
+                    Showing {topics.length} suggested topics — click any topic to review & proceed
+                  </span>
                   {lastDiscoveredAt && (
                     <span className="font-mono text-[11px] text-zinc-500">
-                      Updated {lastDiscoveredAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      Updated{' '}
+                      {lastDiscoveredAt.toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
                     </span>
                   )}
                 </div>
@@ -434,12 +490,16 @@ export default function AiStudioPage() {
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                   <span>
-                    {generationError.includes('429') || generationError.includes('quota') || generationError.includes('RESOURCE_EXHAUSTED')
+                    {generationError.includes('429') ||
+                    generationError.includes('quota') ||
+                    generationError.includes('RESOURCE_EXHAUSTED')
                       ? 'Gemini API quota exceeded (429). Please check your Google AI Studio billing/rate-limit, or use the Offline Draft Writer below to continue immediately.'
                       : generationError}
                   </span>
                 </div>
-                {(generationError.includes('429') || generationError.includes('quota') || generationError.includes('RESOURCE_EXHAUSTED')) && (
+                {(generationError.includes('429') ||
+                  generationError.includes('quota') ||
+                  generationError.includes('RESOURCE_EXHAUSTED')) && (
                   <Button
                     type="button"
                     variant="secondary"
@@ -547,7 +607,12 @@ export default function AiStudioPage() {
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-800">
-                <Button type="button" variant="outline" size="sm" onClick={() => setShowCustomModal(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowCustomModal(false)}
+                >
                   Cancel
                 </Button>
                 <Button type="submit" variant="crimson" size="sm">

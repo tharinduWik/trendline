@@ -6,10 +6,12 @@ import {
   NewsDiscoveryService,
   ArticleGenerationService,
   AiBudgetService,
+  GenerationTopicNotFoundError,
   getAiProvider,
   GenerationActor,
 } from '@trendline/domain';
 import { TrendingTopic } from '@trendline/database';
+import { ApiError } from '../middleware/errors.js';
 
 export const aiStudioRouter = Router();
 
@@ -125,7 +127,10 @@ aiStudioRouter.post('/topics/manual', async (req, res, next) => {
 
 // 6. Create Generation Batch
 const CreateBatchSchema = z.object({
-  topicIds: z.array(z.string()).min(1, 'Select at least 1 topic').max(10, 'Maximum 10 topics per batch'),
+  topicIds: z
+    .array(z.string().regex(/^[a-f\d]{24}$/i, 'Selected topic has an invalid identifier.'))
+    .min(1, 'Select at least 1 topic')
+    .max(10, 'Maximum 10 topics per batch'),
   provider: z.enum(['gemini', 'mock']).optional(),
 });
 
@@ -141,6 +146,10 @@ aiStudioRouter.post('/batches', async (req, res, next) => {
       requestId: req.requestId,
     });
   } catch (err) {
+    if (err instanceof GenerationTopicNotFoundError) {
+      next(ApiError.notFound(err.message));
+      return;
+    }
     next(err);
   }
 });

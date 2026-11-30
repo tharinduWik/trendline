@@ -4,11 +4,11 @@ import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { SiteHeader } from '@/components/editorial/SiteHeader';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { signIn } from '@/lib/auth-client';
-import { AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -131,7 +131,15 @@ function LoginForm() {
 
       <div className="mt-6 border-t border-zinc-200 dark:border-zinc-800 pt-6 text-center">
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          By signing in, you agree to Trendline’s Terms of Service and Privacy Policy.
+          By signing in, you agree to Trendline’s{' '}
+          <Link href="/terms" className="underline hover:text-rose-600">
+            Terms of Service
+          </Link>{' '}
+          and{' '}
+          <Link href="/privacy" className="underline hover:text-rose-600">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </div>
     </div>
@@ -144,45 +152,36 @@ export default function LoginPage() {
       suppressHydrationWarning
       className="min-h-screen flex flex-col bg-zinc-50 dark:bg-zinc-950"
     >
-      <header className="px-6 py-4 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-900 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Trendline
-        </Link>
-        <ThemeToggle />
-      </header>
+      <SiteHeader variant="minimal" />
 
       <div className="flex-1 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <BrandLogo size="lg" />
-        <h2 className="mt-6 text-2xl font-serif font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
-          Sign in to Trendline
-        </h2>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Or{' '}
-          <Link
-            href="/register"
-            className="font-medium text-rose-600 hover:text-rose-500 dark:text-rose-400 transition-colors"
-          >
-            create a free reader account
-          </Link>
-        </p>
-      </div>
+        <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+          <BrandLogo size="lg" />
+          <h2 className="mt-6 text-2xl font-serif font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
+            Sign in to Trendline
+          </h2>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+            Or{' '}
+            <Link
+              href="/register"
+              className="font-medium text-rose-600 hover:text-rose-500 dark:text-rose-400 transition-colors"
+            >
+              create a free reader account
+            </Link>
+          </p>
+        </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <Suspense
-          fallback={
-            <div className="bg-white dark:bg-zinc-900 py-8 px-4 shadow-sm sm:rounded-lg sm:px-10 border border-zinc-200 dark:border-zinc-800 text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-rose-600 mx-auto"></div>
-            </div>
-          }
-        >
-          <LoginForm />
-        </Suspense>
-      </div>
+        <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+          <Suspense
+            fallback={
+              <div className="bg-white dark:bg-zinc-900 py-8 px-4 shadow-sm sm:rounded-lg sm:px-10 border border-zinc-200 dark:border-zinc-800 text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-rose-600 mx-auto"></div>
+              </div>
+            }
+          >
+            <LoginForm />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

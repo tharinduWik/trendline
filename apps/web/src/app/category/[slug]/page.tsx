@@ -62,6 +62,7 @@ export default async function CategoryPage({
         categories={categories}
         pagination={archive.pagination}
         basePath={`/category/${slug}`}
+        discoveryMode
       />
     );
   } catch (error) {

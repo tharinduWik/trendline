@@ -126,7 +126,7 @@ const AiGenerationJobSchema = new Schema<IAiGenerationJob>(
     generatedContent: { type: Schema.Types.Mixed },
     qualityReview: { type: Schema.Types.Mixed },
     provider: { type: String, enum: ['gemini', 'mock', 'anthropic'], default: 'gemini' },
-    modelId: { type: String, default: 'gemini-3.8-flash' },
+    modelId: { type: String, default: 'gemini-3.5-flash-lite' },
     tokensUsed: {
       promptTokens: { type: Number, default: 0 },
       completionTokens: { type: Number, default: 0 },
@@ -190,7 +190,7 @@ const AiGenerationBatchSchema = new Schema<IAiGenerationBatch>(
       totalTokens: { type: Number, default: 0 },
     },
     provider: { type: String, enum: ['gemini', 'mock', 'anthropic'], default: 'gemini' },
-    modelId: { type: String, default: 'gemini-3.8-flash' },
+    modelId: { type: String, default: 'gemini-3.5-flash-lite' },
     jobIds: [{ type: String }],
   },
   {
