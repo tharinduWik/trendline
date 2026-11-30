@@ -1,0 +1,196 @@
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AdminSidebar } from '@/components/admin/AdminSidebar';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Users, CheckCircle2, AlertCircle, Edit2 } from 'lucide-react';
+
+interface UserItem {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status: string;
+  emailVerified: boolean;
+  createdAt: string;
+}
+
+export default function UsersManagementPage() {
+  const [users, setUsers] = useState<UserItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const [selectedUser, setSelectedUser] = useState<UserItem | null>(null);
+  const [newRole, setNewRole] = useState<string>('writer');
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const fetchUsers = useCallback(async () => {
+    try {
+      const res = await fetch('/api/v1/admin/users?limit=50');
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      setUsers(data.data || []);
+      setLoading(false);
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch users');
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  const handleUpdateRole = async () => {
+    if (!selectedUser) return;
+    setIsUpdating(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const res = await fetch(`/api/v1/admin/users/${selectedUser.id}/role`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: newRole }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Failed to update user role');
+
+      setSuccess(`Role updated to ${newRole} for ${selectedUser.name}`);
+      setSelectedUser(null);
+      fetchUsers();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-zinc-900 text-zinc-100 flex flex-col font-sans">
+      <AdminHeader />
+      <div className="flex-1 flex overflow-hidden">
+        <AdminSidebar />
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8 bg-zinc-950">
+          <div className="max-w-6xl mx-auto space-y-6">
+            <div>
+              <h1 className="text-2xl font-bold font-serif tracking-tight text-white flex items-center gap-2">
+                <Users className="w-5 h-5 text-purple-400" />
+                Users & Roles Management
+              </h1>
+              <p className="text-xs text-zinc-400">
+                Grant editorial permissions and manage authentication accounts.
+              </p>
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-lg bg-rose-950/60 border border-rose-800 text-xs text-rose-300 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+            {success && (
+              <div className="p-3 rounded-lg bg-emerald-950/60 border border-emerald-800 text-xs text-emerald-300 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>{success}</span>
+              </div>
+            )}
+
+            <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+              {loading ? (
+                <div className="p-8 text-center text-xs text-zinc-400">Loading accounts...</div>
+              ) : (
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-zinc-800 bg-zinc-950/50 text-[11px] font-mono text-zinc-400 uppercase tracking-wider">
+                      <th className="py-3 px-4">Name</th>
+                      <th className="py-3 px-4">Email Address</th>
+                      <th className="py-3 px-4">Newsroom Role</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-800/60">
+                    {users.map(u => (
+                      <tr key={u.id} className="hover:bg-zinc-800/30 transition-colors">
+                        <td className="py-3 px-4 font-semibold text-white">{u.name}</td>
+                        <td className="py-3 px-4 font-mono text-zinc-400">{u.email}</td>
+                        <td className="py-3 px-4">
+                          <Badge
+                            variant={
+                              u.role === 'super_admin' || u.role === 'admin'
+                                ? 'crimson'
+                                : u.role === 'editor'
+                                  ? 'warning'
+                                  : 'secondary'
+                            }
+                          >
+                            {u.role.replace('_', ' ')}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4">
+                          <Badge variant={u.status === 'active' ? 'success' : 'crimson'}>
+                            {u.status}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedUser(u);
+                              setNewRole(u.role);
+                            }}
+                          >
+                            <Edit2 className="w-3 h-3 mr-1" />
+                            Edit Role
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
+
+      {selectedUser && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl max-w-sm w-full p-6 space-y-4">
+            <h2 className="text-sm font-bold text-white">Modify Role</h2>
+            <p className="text-xs text-zinc-400">
+              Update role for <strong>{selectedUser.name}</strong> ({selectedUser.email}).
+            </p>
+            <div className="space-y-2 text-xs">
+              <label className="font-semibold text-zinc-300">Assign Role</label>
+              <select
+                value={newRole}
+                onChange={e => setNewRole(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:border-rose-500"
+              >
+                <option value="reader">Reader</option>
+                <option value="writer">Writer</option>
+                <option value="editor">Editor</option>
+                <option value="admin">Admin</option>
+                <option value="super_admin">Super Admin</option>
+              </select>
+            </div>
+            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-800">
+              <Button variant="ghost" size="sm" onClick={() => setSelectedUser(null)}>
+                Cancel
+              </Button>
+              <Button variant="crimson" size="sm" onClick={handleUpdateRole} disabled={isUpdating}>
+                {isUpdating ? 'Saving...' : 'Save Role'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

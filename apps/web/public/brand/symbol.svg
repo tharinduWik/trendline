@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <!-- Trendline Signature Mark - Symbol -->
+  <rect width="48" height="48" rx="8" fill="#0A0A0C"/>
+  <!-- Base T Stem -->
+  <path d="M21 16H27V38H21V16Z" fill="#FFFFFF"/>
+  <!-- T Crossbar Left -->
+  <path d="M11 16H21V22H11V16Z" fill="#FFFFFF"/>
+  <!-- Dynamic Trendline Accent (Upward Forward Momentum) -->
+  <path d="M27 16H37V22H27V16Z" fill="#FFFFFF"/>
+  <path d="M25 10L37 10L32 16L20 16L25 10Z" fill="#E11D48"/>
+</svg>

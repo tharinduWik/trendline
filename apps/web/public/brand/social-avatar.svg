@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <rect width="512" height="512" rx="104" fill="#0A0A0C"/>
+  <rect x="24" y="24" width="464" height="464" rx="80" stroke="#27272A" stroke-width="8"/>
+  <g transform="translate(106, 116)">
+    <!-- Main T Stem -->
+    <path d="M125 100H175V270H125V100Z" fill="#FFFFFF"/>
+    <!-- T Left Crossbar -->
+    <path d="M40 100H125V145H40V100Z" fill="#FFFFFF"/>
+    <!-- T Right Crossbar -->
+    <path d="M175 100H260V145H175V100Z" fill="#FFFFFF"/>
+    <!-- Dynamic Crimson Trendline Chevron -->
+    <path d="M160 55L260 55L220 100L120 100L160 55Z" fill="#E11D48"/>
+  </g>
+</svg>

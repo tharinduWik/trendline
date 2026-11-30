@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" width="240" height="48" fill="none">
+  <!-- Trendline Full Horizontal Wordmark - Light Surface -->
+  <!-- Mark -->
+  <g transform="translate(0, 4)">
+    <rect width="40" height="40" rx="6" fill="#0A0A0C"/>
+    <path d="M17.5 13H22.5V31H17.5V13Z" fill="#FFFFFF"/>
+    <path d="M9 13H17.5V18H9V13Z" fill="#FFFFFF"/>
+    <path d="M22.5 13H31V18H22.5V13Z" fill="#FFFFFF"/>
+    <path d="M21 8L31 8L27 13L17 13L21 8Z" fill="#E11D48"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="52" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="900" letter-spacing="-0.04em" fill="#0A0A0C">
+    TREND<tspan fill="#E11D48">LINE</tspan>
+  </text>
+  <!-- Tagline Subtext -->
+  <text x="53" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.18em" fill="#71717A">
+    ENTERTAINMENT &amp; TRENDS
+  </text>
+</svg>

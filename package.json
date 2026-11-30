@@ -1,0 +1,54 @@
+{
+  "name": "trendline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0 <27.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n \"web,api,worker\" -c \"cyan,magenta,yellow\" \"npm run dev:web\" \"npm run dev:api\" \"npm run dev:worker\"",
+    "dev:web": "npm --workspace=@trendline/web run dev",
+    "dev:api": "npm --workspace=@trendline/api run dev",
+    "dev:worker": "npm --workspace=@trendline/worker run dev",
+    "build:packages": "npm --workspace=@trendline/shared run build && npm --workspace=@trendline/config run build && npm --workspace=@trendline/database run build && npm --workspace=@trendline/domain run build",
+    "build:apps": "npm --workspace=@trendline/api run build && npm --workspace=@trendline/worker run build && npm --workspace=@trendline/web run build",
+    "build": "npm run build:packages && npm run build:apps",
+    "typecheck": "npm run build:packages && npm --workspaces --if-present run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md}\"",
+    "test": "vitest run --dir tests/unit",
+    "test:integration": "vitest run --dir tests/integration",
+    "test:e2e": "tsx scripts/verifyE2EAuthFlow.ts",
+    "test:e2e:cms": "tsx scripts/verifyE2ECMSFlow.ts",
+    "test:e2e:media": "tsx scripts/verifyE2EMediaPublishingFlow.ts",
+    "test:smoke": "tsx tests/smoke/runSmoke.ts",
+    "db:init": "tsx packages/database/src/scripts/seed.ts",
+    "db:seed": "tsx packages/database/src/scripts/seed.ts",
+    "bootstrap:admin": "tsx packages/database/src/scripts/bootstrapAdmin.ts",
+    "clean": "npm --workspaces --if-present run clean"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.20.0",
+    "@types/node": "^22.13.4",
+    "@types/supertest": "^6.0.2",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.20.1",
+    "eslint-config-prettier": "^10.0.1",
+    "playwright": "^1.65.1",
+    "prettier": "^3.5.1",
+    "rimraf": "^6.0.1",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.24.1",
+    "vitest": "^3.0.5"
+  }
+}
