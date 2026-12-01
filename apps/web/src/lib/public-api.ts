@@ -88,12 +88,17 @@ export class PublicApiError extends Error {
   }
 }
 
-const serverBaseUrl = process.env.API_INTERNAL_URL || 'http://localhost:4000';
+const rawServerBaseUrl = process.env.API_INTERNAL_URL?.trim().replace(/\/+$/, '');
+const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+const serverBaseUrl = rawServerBaseUrl || (isProduction ? '' : 'http://localhost:4000');
 
 export async function publicApiFetch<T>(
   path: string,
   options: { cookie?: string; cache?: RequestCache } = {},
 ): Promise<ApiResponse<T>> {
+  if (!serverBaseUrl) {
+    throw new PublicApiError(503, 'API_INTERNAL_URL is not configured.');
+  }
   const response = await fetch(`${serverBaseUrl}/api/v1/public${path}`, {
     headers: options.cookie ? { cookie: options.cookie } : undefined,
     cache: options.cache || 'no-store',

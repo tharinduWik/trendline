@@ -25,6 +25,9 @@ export function createApp() {
   const app = express();
   const env = getServerEnv();
 
+  // Trust Vercel / reverse-proxy headers (X-Forwarded-Proto, X-Forwarded-For)
+  app.set('trust proxy', 1);
+
   // Security Headers
   app.use(
     helmet({
@@ -34,9 +37,19 @@ export function createApp() {
   );
 
   // Restricted CORS
+  const corsOrigins = Array.from(
+    new Set(
+      [
+        env.APP_ORIGIN,
+        env.BETTER_AUTH_URL,
+        ...(env.APP_ENV !== 'production' ? ['http://localhost:3000'] : []),
+      ].filter(Boolean),
+    ),
+  );
+
   app.use(
     cors({
-      origin: [env.APP_ORIGIN, 'http://localhost:3000'],
+      origin: corsOrigins,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],

@@ -28,17 +28,29 @@ const lazyDb = new Proxy({} as Db, {
   },
 });
 
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      env.APP_ORIGIN,
+      env.BETTER_AUTH_URL,
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+      ...(env.APP_ENV !== 'production'
+        ? [
+            'http://localhost:3000',
+            'http://127.0.0.1:3000',
+            'http://localhost:4000',
+            'http://127.0.0.1:4000',
+          ]
+        : []),
+    ].filter(Boolean),
+  ),
+);
+
 export const auth = betterAuth({
   database: mongodbAdapter(lazyDb),
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
-  trustedOrigins: [
-    env.APP_ORIGIN,
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'http://localhost:4000',
-    'http://127.0.0.1:4000',
-  ],
+  trustedOrigins,
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
