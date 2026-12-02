@@ -5,6 +5,7 @@ import { userService } from '../services/userService.js';
 import { AuditLog, User, Article, MediaAsset, SystemSettings } from '@trendline/database';
 import { ApiError } from '../middleware/errors.js';
 import { z } from 'zod';
+import mongoose from 'mongoose';
 
 export const adminRouter = Router();
 
@@ -86,6 +87,10 @@ adminRouter.patch(
   requirePermission(PERMISSIONS.ROLE_ASSIGN),
   async (req, res, next) => {
     try {
+      const targetUserId = req.params.id;
+      if (!targetUserId || !mongoose.Types.ObjectId.isValid(targetUserId)) {
+        throw ApiError.badRequest('Invalid user identifier.');
+      }
       const parseResult = RoleUpdateSchema.safeParse(req.body);
       if (!parseResult.success) {
         throw ApiError.badRequest('Invalid role parameter', parseResult.error.issues);
@@ -94,7 +99,8 @@ adminRouter.patch(
       await userService.updateUserRole({
         actorId: req.user!.id,
         actorEmail: req.user!.email,
-        targetUserId: req.params.id as string,
+        actorRole: req.user!.role || USER_ROLE.READER,
+        targetUserId,
         newRole: parseResult.data.role,
         requestId: req.id as string,
       });
@@ -126,6 +132,10 @@ adminRouter.patch(
   requirePermission(PERMISSIONS.USER_MANAGE),
   async (req, res, next) => {
     try {
+      const targetUserId = req.params.id;
+      if (!targetUserId || !mongoose.Types.ObjectId.isValid(targetUserId)) {
+        throw ApiError.badRequest('Invalid user identifier.');
+      }
       const parseResult = StatusUpdateSchema.safeParse(req.body);
       if (!parseResult.success) {
         throw ApiError.badRequest('Invalid status parameter', parseResult.error.issues);
@@ -134,7 +144,7 @@ adminRouter.patch(
       await userService.updateUserStatus({
         actorId: req.user!.id,
         actorEmail: req.user!.email,
-        targetUserId: req.params.id as string,
+        targetUserId,
         status: parseResult.data.status,
         reason: parseResult.data.reason,
         requestId: req.id as string,

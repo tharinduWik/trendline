@@ -221,7 +221,7 @@ export function PublicHome({ data }: { data: HomeData | null }) {
   }
 
   return (
-    <div className="relative h-[100dvh] w-full bg-black text-white overflow-hidden select-none">
+    <div className="relative h-[100svh] min-h-[100dvh] w-full overflow-hidden bg-black text-white select-none">
       {/* Unified Minimal Top Bar */}
       <SiteHeader
         categories={data.categories || []}
@@ -235,7 +235,7 @@ export function PublicHome({ data }: { data: HomeData | null }) {
       <div
         ref={containerRef}
         onScroll={handleScroll}
-        className="h-[100dvh] w-full touch-pan-y overflow-y-scroll snap-y snap-mandatory overscroll-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="h-[100svh] min-h-[100dvh] w-full touch-pan-y overflow-y-scroll snap-y snap-mandatory overscroll-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {feedArticles.map((article, idx) => {
           const heroUrl = article.heroImage?.url;
@@ -246,19 +246,30 @@ export function PublicHome({ data }: { data: HomeData | null }) {
             <section
               key={article.id}
               onClick={() => setSelectedArticle(article)}
-              className="relative flex h-[100dvh] w-full snap-start snap-always cursor-pointer items-end justify-center overflow-hidden bg-zinc-950 [scroll-snap-stop:always]"
+              className="relative flex h-[100svh] min-h-[100dvh] w-full snap-start snap-always cursor-pointer items-end justify-center overflow-hidden bg-zinc-950 [scroll-snap-stop:always]"
             >
-              {/* Full-Bleed Background Media */}
+              {/* Centered desktop poster with a blurred version of the same image at either side. */}
               {heroUrl ? (
-                <img
-                  src={heroUrl}
-                  alt={article.heroImage?.altText || article.title}
-                  loading={idx <= 1 ? 'eager' : 'lazy'}
-                  style={{ objectPosition: `${focalX}% ${focalY}%` }}
-                  className={`absolute inset-0 h-full w-full object-cover transition-transform duration-300 ease-out motion-reduce:transition-none ${
-                    activeIndex === idx ? 'scale-100' : 'scale-[1.035]'
-                  }`}
-                />
+                <>
+                  <img
+                    src={heroUrl}
+                    alt=""
+                    aria-hidden="true"
+                    loading={idx <= 1 ? 'eager' : 'lazy'}
+                    style={{ objectPosition: `${focalX}% ${focalY}%` }}
+                    className="absolute inset-0 hidden h-full w-full scale-110 object-cover opacity-65 blur-3xl md:block"
+                  />
+                  <div className="absolute inset-0 hidden bg-zinc-950/30 md:block" />
+                  <img
+                    src={heroUrl}
+                    alt={article.heroImage?.altText || article.title}
+                    loading={idx <= 1 ? 'eager' : 'lazy'}
+                    style={{ objectPosition: `${focalX}% ${focalY}%` }}
+                    className={`absolute inset-0 h-full w-full object-cover transition-transform duration-300 ease-out motion-reduce:transition-none md:left-1/2 md:right-auto md:w-auto md:max-w-[min(100%,calc(100svh*1.78))] md:-translate-x-1/2 md:object-contain ${
+                      activeIndex === idx ? 'scale-100' : 'scale-[1.035]'
+                    }`}
+                  />
+                </>
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-950 to-rose-950/40" />
               )}
@@ -268,7 +279,7 @@ export function PublicHome({ data }: { data: HomeData | null }) {
 
               {/* Story Content Overlay + Right Action Rail */}
               <div
-                className={`relative z-10 mx-auto flex w-full max-w-5xl items-end justify-between gap-4 px-5 pb-8 transition-all duration-300 ease-out motion-reduce:transition-none sm:px-8 sm:pb-12 ${activeIndex === idx ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-80'}`}
+                className={`feed-story-content relative z-10 mx-auto flex w-full max-w-5xl items-end justify-between gap-4 px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] transition-all duration-300 ease-out motion-reduce:transition-none sm:px-8 sm:pb-12 ${activeIndex === idx ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-80'}`}
               >
                 {/* Bottom-Left Story Hook */}
                 <div className="max-w-2xl space-y-3">
@@ -287,15 +298,15 @@ export function PublicHome({ data }: { data: HomeData | null }) {
                     </span>
                   </div>
 
-                  <h1 className="font-headline text-2xl sm:text-4xl lg:text-5xl font-bold leading-[1.1] text-white drop-shadow-md">
+                  <h1 className="feed-story-title font-headline text-2xl sm:text-4xl lg:text-5xl font-bold leading-[1.1] text-white drop-shadow-md">
                     {article.title}
                   </h1>
 
-                  <p className="text-sm sm:text-base text-zinc-200 line-clamp-2 leading-relaxed drop-shadow">
+                  <p className="feed-story-summary text-sm sm:text-base text-zinc-200 line-clamp-2 leading-relaxed drop-shadow">
                     {article.excerpt || article.summary}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-300 pt-1">
+                  <div className="feed-story-meta flex flex-wrap items-center gap-3 text-xs text-zinc-300 pt-1">
                     <span className="font-semibold text-white">
                       {article.author?.name || 'Trendline Desk'}
                     </span>
@@ -312,7 +323,7 @@ export function PublicHome({ data }: { data: HomeData | null }) {
 
                 {/* Right-Side TikTok Action Rail */}
                 <div
-                  className="flex flex-col items-center gap-3.5 shrink-0 pb-1"
+                  className="feed-action-rail flex flex-col items-center gap-3.5 shrink-0 pb-1"
                   onClick={e => e.stopPropagation()}
                 >
                   <button
@@ -346,7 +357,7 @@ export function PublicHome({ data }: { data: HomeData | null }) {
                   </button>
 
                   {/* Quick Snap Up / Down Controls */}
-                  <div className="flex flex-col gap-2 pt-2">
+                  <div className="feed-snap-controls flex flex-col gap-2 pt-2">
                     <button
                       type="button"
                       onClick={() => scrollToSlide(idx - 1)}
@@ -376,26 +387,40 @@ export function PublicHome({ data }: { data: HomeData | null }) {
       {/* Clean Story Detail Popup with "Read More" Button */}
       {selectedArticle && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={closePreview}
         >
           <div
             onClick={e => e.stopPropagation()}
-            className={`feed-preview-panel ${isPreviewClosing ? 'feed-preview-panel--closing' : ''} bg-zinc-950 border border-zinc-800 rounded-t-2xl sm:rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="story-preview-title"
+            className={`feed-preview-panel ${isPreviewClosing ? 'feed-preview-panel--closing' : ''} flex h-[min(46rem,calc(100dvh-1rem))] max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-zinc-800 bg-zinc-950 shadow-2xl sm:rounded-2xl`}
           >
-            {/* Cover Image */}
+            {/* Bounded media panel: it never competes with the independently scrollable story details. */}
             {selectedArticle.heroImage?.url && (
-              <div className="relative aspect-video w-full bg-black shrink-0">
+              <div className="relative h-[clamp(12rem,34vh,22rem)] shrink-0 overflow-hidden bg-zinc-900">
                 <img
                   src={selectedArticle.heroImage.url}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
+                />
+                <div className="absolute inset-0 bg-black/25" />
+                <img
+                  key={selectedArticle.id}
+                  src={selectedArticle.heroImage.url}
                   alt={selectedArticle.heroImage.altText || selectedArticle.title}
-                  className="w-full h-full object-cover"
+                  className="relative z-10 h-full w-full object-contain"
                 />
                 <button
                   type="button"
-                  onClick={closePreview}
+                  onClick={event => {
+                    event.stopPropagation();
+                    closePreview();
+                  }}
                   aria-label="Close details"
-                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition-colors"
+                  className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/75 text-white shadow-lg transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -403,7 +428,7 @@ export function PublicHome({ data }: { data: HomeData | null }) {
             )}
 
             {/* Details Content */}
-            <div className="p-6 space-y-4 overflow-y-auto flex-1">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs">
                   <span className="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-bold uppercase tracking-wider text-[10px]">
@@ -428,7 +453,10 @@ export function PublicHome({ data }: { data: HomeData | null }) {
                 )}
               </div>
 
-              <h2 className="font-headline text-2xl font-bold text-white leading-snug">
+              <h2
+                id="story-preview-title"
+                className="font-headline text-2xl font-bold text-white leading-snug"
+              >
                 {selectedArticle.title}
               </h2>
 
@@ -462,7 +490,7 @@ export function PublicHome({ data }: { data: HomeData | null }) {
             </div>
 
             {/* Bottom Read More Bar */}
-            <div className="p-4 sm:px-6 border-t border-zinc-800 bg-zinc-900/80 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-zinc-800 bg-zinc-900/95 p-4 sm:px-6">
               <button
                 type="button"
                 onClick={closePreview}

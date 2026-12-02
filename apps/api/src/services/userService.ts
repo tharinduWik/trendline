@@ -1,5 +1,5 @@
 import { User } from '@trendline/database';
-import { USER_ROLE, type UserRole } from '@trendline/shared';
+import { canAssignRole, USER_ROLE, type UserRole } from '@trendline/shared';
 import { ApiError } from '../middleware/errors.js';
 import { auditService } from './auditService.js';
 import mongoose from 'mongoose';
@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 export interface UpdateUserRoleOptions {
   actorId: string;
   actorEmail?: string;
+  actorRole: UserRole;
   targetUserId: string;
   newRole: UserRole;
   requestId?: string;
@@ -26,6 +27,10 @@ export const userService = {
    * Update a user's role with protection against demoting the last active Super Administrator.
    */
   async updateUserRole(options: UpdateUserRoleOptions): Promise<void> {
+    if (!canAssignRole(options.actorRole, options.newRole)) {
+      throw ApiError.forbidden('You cannot assign this role.');
+    }
+
     const targetUser = await User.findById(options.targetUserId);
     if (!targetUser) {
       throw ApiError.notFound('User not found.');
@@ -131,7 +136,7 @@ export const userService = {
     const skip = (page - 1) * limit;
     const [users, total] = await Promise.all([
       User.find(query)
-        .select('_id name email role status createdAt')
+        .select('_id name email role status emailVerified createdAt')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -140,7 +145,15 @@ export const userService = {
     ]);
 
     return {
-      users,
+      users: users.map(user => ({
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status,
+        emailVerified: user.emailVerified,
+        createdAt: user.createdAt,
+      })),
       total,
       page,
       totalPages: Math.ceil(total / limit),

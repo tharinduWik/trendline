@@ -211,6 +211,38 @@ canvas {
   animation: trendline-shimmer 1.25s infinite;
 }
 
+/* Short mobile screens (especially landscape) need the whole story rail to remain reachable. */
+@media (max-width: 767px) and (max-height: 560px) {
+  .feed-story-content {
+    gap: 0.75rem;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .feed-story-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(1.25rem, 6vh, 1.5rem);
+    line-height: 1.05;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .feed-story-summary,
+  .feed-story-meta,
+  .feed-snap-controls {
+    display: none;
+  }
+
+  .feed-action-rail {
+    gap: 0.65rem;
+  }
+
+  .feed-action-rail > button > span:first-child {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -46,9 +46,9 @@ export function SiteHeader({
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-colors ${
+      className={`${overlay ? 'absolute inset-x-0 top-0' : 'sticky top-0'} z-40 w-full transition-colors ${
         overlay
-          ? 'border-b border-white/10 bg-gradient-to-b from-black/85 via-black/45 to-transparent text-white'
+          ? 'bg-gradient-to-b from-black/85 via-black/45 to-transparent text-white'
           : 'border-b border-zinc-200 bg-white/95 text-zinc-950 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95 dark:text-zinc-50'
       }`}
     >
