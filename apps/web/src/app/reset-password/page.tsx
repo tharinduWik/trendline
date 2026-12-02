@@ -3,6 +3,7 @@
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { SiteHeader } from '@/components/editorial/SiteHeader';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { resetPassword } from '@/lib/auth-client';
@@ -140,28 +141,31 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-zinc-50 dark:bg-zinc-950">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <BrandLogo size="lg" />
-        <h2 className="mt-6 text-2xl font-serif font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
-          Create new password
-        </h2>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Enter and confirm your new secure password below.
-        </p>
-      </div>
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+      <SiteHeader variant="minimal" backHref="/login" />
+      <main className="flex min-h-[calc(100dvh-73px)] flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+          <BrandLogo size="lg" />
+          <h2 className="mt-6 text-2xl font-serif font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
+            Create new password
+          </h2>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+            Enter and confirm your new secure password below.
+          </p>
+        </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <Suspense
-          fallback={
-            <div className="bg-white dark:bg-zinc-900 py-8 px-4 shadow-sm sm:rounded-lg sm:px-10 border border-zinc-200 dark:border-zinc-800 text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-rose-600 mx-auto"></div>
-            </div>
-          }
-        >
-          <ResetPasswordForm />
-        </Suspense>
-      </div>
+        <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+          <Suspense
+            fallback={
+              <div className="bg-white dark:bg-zinc-900 py-8 px-4 shadow-sm sm:rounded-lg sm:px-10 border border-zinc-200 dark:border-zinc-800 text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-rose-600 mx-auto"></div>
+              </div>
+            }
+          >
+            <ResetPasswordForm />
+          </Suspense>
+        </div>
+      </main>
     </div>
   );
 }

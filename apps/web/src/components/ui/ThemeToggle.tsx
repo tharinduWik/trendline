@@ -44,8 +44,8 @@ export function ThemeToggle({ variant = 'default', className = '' }: ThemeToggle
 
   const buttonClasses =
     variant === 'overlay'
-      ? 'p-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
-      : 'p-2 rounded text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+      ? 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/15 text-white shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none'
+      : 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white/80 text-zinc-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-rose-900 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 motion-reduce:transition-none';
 
   if (!mounted) {
     return (
@@ -65,13 +65,14 @@ export function ThemeToggle({ variant = 'default', className = '' }: ThemeToggle
       onClick={toggleTheme}
       className={`${buttonClasses} ${className}`}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-pressed={isDark}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       {isDark ? (
-        <Sun className="w-4 h-4 text-amber-400" />
+        <Sun className="h-[18px] w-[18px] text-amber-400 transition-transform duration-200 motion-reduce:transition-none" />
       ) : (
         <Moon
-          className={`w-4 h-4 ${variant === 'overlay' ? 'text-white' : 'text-zinc-700'}`}
+          className={`h-[18px] w-[18px] transition-transform duration-200 motion-reduce:transition-none ${variant === 'overlay' ? 'text-white' : 'text-zinc-700 dark:text-zinc-200'}`}
         />
       )}
     </button>

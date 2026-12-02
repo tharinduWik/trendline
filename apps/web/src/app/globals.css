@@ -4,8 +4,9 @@
 
 @layer base {
   :root {
-    --background: #fbfbf9;
-    --foreground: #0a0a0c;
+    color-scheme: light;
+    --background: #fcfcfe;
+    --foreground: #18181b;
     --card: #ffffff;
     --card-foreground: #0a0a0c;
     --border: #e4e4e7;
@@ -22,9 +23,10 @@
   }
 
   .dark {
-    --background: #0d0d11;
-    --foreground: #f4f4f5;
-    --card: #14141a;
+    color-scheme: dark;
+    --background: #101014;
+    --foreground: #f7f7f8;
+    --card: #18181e;
     --card-foreground: #f4f4f5;
     --border: #27272a;
     --input: #27272a;
@@ -47,10 +49,23 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
 html {
   overflow-x: clip;
+  background: var(--background);
+}
+
+::selection {
+  background: rgb(225 29 72 / 0.2);
+  color: inherit;
+}
+
+.dark ::selection {
+  background: rgb(251 113 133 / 0.3);
 }
 
 .no-scrollbar {

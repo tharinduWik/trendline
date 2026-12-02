@@ -91,6 +91,8 @@ const ServerEnvSchema = z.object({
     .string()
     .default('development_secret_key_minimum_32_characters_for_trendline'),
   BETTER_AUTH_URL: z.string().default('http://localhost:3000'),
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   EMAIL_PROVIDER_MODE: z.enum(['mock', 'smtp', 'resend']).default('mock'),
 });
 

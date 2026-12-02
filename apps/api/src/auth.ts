@@ -87,6 +87,18 @@ export const auth = betterAuth({
       });
     },
   },
+  // OAuth credentials remain server-only. The button is only shown by the web app
+  // when both values are configured, so local/demo email sign-in is unaffected.
+  ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+    ? {
+        socialProviders: {
+          google: {
+            clientId: env.GOOGLE_CLIENT_ID,
+            clientSecret: env.GOOGLE_CLIENT_SECRET,
+          },
+        },
+      }
+    : {}),
   user: {
     additionalFields: {
       role: {
